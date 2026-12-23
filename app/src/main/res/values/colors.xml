@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_surface">#060B42</color>
+    <color name="secondary_text">#B9BAD4</color>
+    <color name="control_accent">#03DAC5</color>
+</resources>

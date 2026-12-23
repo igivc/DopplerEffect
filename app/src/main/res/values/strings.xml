@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DopplerEffect</string>
+    <string name="central_frequency">Central freq, Hz</string>
+    <string name="sound_speed">Sound speed, m/s</string>
+    <string name="sample_rate">Rate, samples/s</string>
+    <string name="fft_size">FFT wnd, samples</string>
+    <string name="play_reference">Play</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="ready">Press Start to measure</string>
+    <string name="spectrum_description">Reflected signal spectrum showing frequencies and reflector speeds</string>
+    <string name="reference_reflected">Reflector speed · Reference %1$.2f Hz · FFT step %2$.2f Hz</string>
+    <string name="invalid_frequency">Enter a frequency that rounds to an FFT bin between 0 Hz and half the sample rate.</string>
+    <string name="invalid_sound_speed">Enter a positive speed of sound in m/s.</string>
+    <string name="invalid_rate">Enter a whole sample rate from 4000 to 192000.</string>
+    <string name="invalid_fft">Enter a power of two from 4 to 262144.</string>
+    <string name="microphone_permission_denied">Allow microphone access to measure the signal.</string>
+    <string name="microphone_error">Could not capture audio. Check microphone access and try another sample rate.</string>
+    <string name="playback_error">Could not play the reference tone. Try another sample rate.</string>
+</resources>
