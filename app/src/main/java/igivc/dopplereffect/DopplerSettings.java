@@ -1,6 +1,6 @@
 package igivc.dopplereffect;
 
-/** Immutable sampling parameters and frequency conversions for one measurement. */
+/** Immutable sampling parameters and Doppler model for one measurement. */
 final class DopplerSettings {
     static final double DEFAULT_FREQUENCY = 18_000;
     static final double DEFAULT_SOUND_SPEED = 343;
@@ -12,11 +12,14 @@ final class DopplerSettings {
     final int sampleRate;
     final int fftSize;
     final int referenceBin;
+    final boolean playReference;
 
-    DopplerSettings(double referenceHz, double soundSpeed, int sampleRate, int fftSize) {
+    DopplerSettings(double referenceHz, double soundSpeed, int sampleRate, int fftSize,
+                    boolean playReference) {
         this.soundSpeed = soundSpeed;
         this.sampleRate = sampleRate;
         this.fftSize = fftSize;
+        this.playReference = playReference;
         // The generator and the speed calculation share the same bin-centered reference.
         referenceBin = (int) Math.round(referenceHz / binWidthHz());
     }
@@ -31,14 +34,16 @@ final class DopplerSettings {
     }
 
     /**
-     * Estimates the reflector's radial speed from the returned frequency.
-     * With c as the speed of sound and v positive toward the phone, the round-trip Doppler
-     * relation is f_received = f_reference * (c + v) / (c - v). Solving for v gives the
-     * expression below. A negative result indicates that the reflector is moving away.
+     * Estimates radial speed relative to the stationary phone. Positive speed means approaching.
+     * With Play on, the phone emits the tone and receives a reflection. The round-trip relation is
+     * f_received = f_reference * (c + v) / (c - v).
+     * With Play off, a moving external source emits directly toward the phone. The one-way
+     * relation is f_received = f_reference * c / (c - v).
      */
-    double reflectorSpeedMetersPerSecond(int bin) {
+    double speedMetersPerSecond(int bin) {
         double reference = frequencyHz(referenceBin);
         double received = frequencyHz(bin);
-        return soundSpeed * ((received - reference) / (received + reference));
+        double denominator = playReference ? received + reference : received;
+        return soundSpeed * ((received - reference) / denominator);
     }
 }

@@ -126,8 +126,8 @@ public class MainActivity extends ComponentActivity implements AudioSession.List
     }
 
     /**
-     * Reads and locks the settings for one measurement. Play controls only the reference tone.
-     * The audio session captures reflections in either case.
+     * Reads and locks the settings for one measurement. Play selects reflected-signal measurement
+     * with a local tone or direct reception from a moving external source.
      */
     private void startMeasurement() {
         DopplerSettings settings = readSettings();
@@ -143,10 +143,11 @@ public class MainActivity extends ComponentActivity implements AudioSession.List
         setControlsEnabled(false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         spectrum.setSettings(settings);
-        status.setText(getString(R.string.reference_reflected,
+        int statusMessage = settings.playReference ? R.string.reference_reflected : R.string.reference_source;
+        status.setText(getString(statusMessage,
                 settings.frequencyHz(settings.referenceBin), settings.binWidthHz()));
         startStop.setText(R.string.stop);
-        session = new AudioSession(this, settings, play.isChecked(), this);
+        session = new AudioSession(this, settings, this);
         session.start();
     }
 
@@ -235,7 +236,7 @@ public class MainActivity extends ComponentActivity implements AudioSession.List
             return invalid(fftSize, R.string.invalid_fft);
         }
         // Check the rounded reference bin as well as the requested frequency.
-        // DC and the Nyquist bin are outside the spectrum used for reflector measurements.
+        // DC and the Nyquist bin are outside the spectrum used for speed measurements.
         double bin = requestedHz / (rate / samples);
         if (!Double.isFinite(requestedHz) || requestedHz <= 0 || requestedHz >= rate / 2
                 || Math.round(bin) < 1 || Math.round(bin) >= samples / 2) {
@@ -244,7 +245,7 @@ public class MainActivity extends ComponentActivity implements AudioSession.List
         if (!Double.isFinite(speed) || speed <= 0) {
             return invalid(soundSpeed, R.string.invalid_sound_speed);
         }
-        return new DopplerSettings(requestedHz, speed, (int) rate, samples);
+        return new DopplerSettings(requestedHz, speed, (int) rate, samples, play.isChecked());
     }
 
     private static double number(EditText input) {

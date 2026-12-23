@@ -9,8 +9,9 @@
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="ready">Press Start to measure</string>
-    <string name="spectrum_description">Reflected signal spectrum showing frequencies and reflector speeds</string>
+    <string name="spectrum_description">Spectrum showing frequencies and Doppler speeds</string>
     <string name="reference_reflected">Reflector speed · Reference %1$.2f Hz · FFT step %2$.2f Hz</string>
+    <string name="reference_source">Source speed · Reference %1$.2f Hz · FFT step %2$.2f Hz</string>
     <string name="invalid_frequency">Enter a frequency that rounds to an FFT bin between 0 Hz and half the sample rate.</string>
     <string name="invalid_sound_speed">Enter a positive speed of sound in m/s.</string>
     <string name="invalid_rate">Enter a whole sample rate from 4000 to 192000.</string>

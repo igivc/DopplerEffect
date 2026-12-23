@@ -31,15 +31,13 @@ final class AudioSession extends Thread {
 
     private final Context context;
     private final DopplerSettings settings;
-    private final boolean playReference;
     private final Listener listener;
     private volatile boolean cancelled;
 
-    AudioSession(Context context, DopplerSettings settings, boolean playReference, Listener listener) {
+    AudioSession(Context context, DopplerSettings settings, Listener listener) {
         super("Doppler audio");
         this.context = context.getApplicationContext();
         this.settings = settings;
-        this.playReference = playReference;
         this.listener = listener;
     }
 
@@ -66,7 +64,7 @@ final class AudioSession extends Thread {
 
             // Open the microphone first so a capture failure cannot leave a tone playing.
             record = startRecording();
-            if (playReference && !cancelled) {
+            if (settings.playReference && !cancelled) {
                 errorMessage = R.string.playback_error;
                 track = createTone();
                 if (cancelled) {

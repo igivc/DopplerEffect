@@ -9,7 +9,7 @@ public class SpectrumAnalyzerTest {
     @Test
     public void referenceUsesTheNearestBin() {
         // Use the 20 kHz example from the article as a fixed frequency conversion fixture.
-        DopplerSettings settings = settings();
+        DopplerSettings settings = settings(true);
         assertEquals(3715, settings.referenceBin);
         assertEquals(5.38330078125, settings.binWidthHz(), 1e-10);
         assertEquals(19998.96240234375, settings.frequencyHz(settings.referenceBin), 1e-10);
@@ -17,7 +17,7 @@ public class SpectrumAnalyzerTest {
 
     @Test
     public void fftSuppressesReferenceAndFindsWeakerShiftedTones() {
-        DopplerSettings settings = settings();
+        DopplerSettings settings = settings(true);
         SpectrumAnalyzer analyzer = new SpectrumAnalyzer(settings);
         // Mix a strong carrier with a weaker reflection on each side of the reference bin.
         for (int shift : new int[]{-4, 5}) {
@@ -43,22 +43,36 @@ public class SpectrumAnalyzerTest {
 
     @Test
     public void reflectorSpeedInvertsTheDoubleDopplerEquation() {
-        DopplerSettings settings = settings();
+        DopplerSettings settings = settings(true);
         double c = settings.soundSpeed;
         double reference = settings.frequencyHz(settings.referenceBin);
         // Reapply the forward relation for receding, stationary, and approaching reflectors.
         for (int shift : new int[]{-8, 0, 8}) {
             int bin = settings.referenceBin + shift;
-            double v = settings.reflectorSpeedMetersPerSecond(bin);
+            double v = settings.speedMetersPerSecond(bin);
             double prediction = reference * (c + v) / (c - v);
             assertEquals(settings.frequencyHz(bin), prediction, 1e-10);
             assertEquals(Integer.signum(shift), (int) Math.signum(v));
         }
-        double speedInCentimeters = settings.reflectorSpeedMetersPerSecond(settings.referenceBin + 5) * 100;
+        double speedInCentimeters = settings.speedMetersPerSecond(settings.referenceBin + 5) * 100;
         assertTrue(speedInCentimeters > 23 && speedInCentimeters < 23.2);
     }
 
-    private static DopplerSettings settings() {
-        return new DopplerSettings(20_000, 343, 44_100, 8_192);
+    @Test
+    public void sourceSpeedInvertsTheMovingSourceEquation() {
+        DopplerSettings settings = settings(false);
+        double c = settings.soundSpeed;
+        double reference = settings.frequencyHz(settings.referenceBin);
+        for (int shift : new int[]{-8, 0, 8}) {
+            int bin = settings.referenceBin + shift;
+            double v = settings.speedMetersPerSecond(bin);
+            double prediction = reference * c / (c - v);
+            assertEquals(settings.frequencyHz(bin), prediction, 1e-10);
+            assertEquals(Integer.signum(shift), (int) Math.signum(v));
+        }
+    }
+
+    private static DopplerSettings settings(boolean playReference) {
+        return new DopplerSettings(20_000, 343, 44_100, 8_192, playReference);
     }
 }

@@ -114,7 +114,7 @@ public final class SpectrumView extends View {
             ceiling = frame.amplitudes[peak];
             int bin = frame.firstBin + peak;
             String label = String.format(Locale.US, "%.2f Hz  (%+.1f cm/s)",
-                    settings.frequencyHz(bin), settings.reflectorSpeedMetersPerSecond(bin) * 100);
+                    settings.frequencyHz(bin), settings.speedMetersPerSecond(bin) * 100);
             float width = paint.measureText(label);
             if (width + 2 * margin > getWidth() || textHeight > getHeight()) {
                 return;
